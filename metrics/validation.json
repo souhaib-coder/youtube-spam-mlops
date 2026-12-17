@@ -1,0 +1,23 @@
+{
+  "Youtube01-Psy.csv": {
+    "rows": 350,
+    "spam_ratio": 0.5
+  },
+  "Youtube02-KatyPerry.csv": {
+    "rows": 350,
+    "spam_ratio": 0.5
+  },
+  "Youtube03-LMFAO.csv": {
+    "rows": 438,
+    "spam_ratio": 0.5388
+  },
+  "Youtube04-Eminem.csv": {
+    "rows": 448,
+    "spam_ratio": 0.5469
+  },
+  "Youtube05-Shakira.csv": {
+    "rows": 370,
+    "spam_ratio": 0.4703
+  },
+  "label_agreement": 0.9159
+}
