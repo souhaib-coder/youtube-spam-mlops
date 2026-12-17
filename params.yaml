@@ -1,0 +1,18 @@
+data:
+  production_file: Youtube05-Shakira.csv  # jamais vue à l'entraînement : simule la production
+  test_size: 0.2
+  seed: 42
+validate:
+  min_rows: 300
+  spam_ratio: [0.35, 0.65]
+  min_label_agreement: 0.85
+train:
+  normalize: true
+  max_features: 3000
+  n_estimators: 100
+  seed: 42
+gate:
+  min_f1: 0.90
+  min_robust_recall: 0.85
+  max_latency_ms: 100
+  max_f1_drop: 0.01
