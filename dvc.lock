@@ -57,3 +57,62 @@ stages:
       md5: c909331941a1697bff51f6d3b03f9df2.dir
       size: 175346
       nfiles: 3
+  train:
+    cmd: python -m src.train
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: abd7eae8b3335106896a359285ad010c
+      size: 115829
+    - path: src/features.py
+      hash: md5
+      md5: d0da3bc99e9bcbf56ee74d45cec5aebf
+      size: 1871
+    - path: src/train.py
+      hash: md5
+      md5: 24ebd207f2bba96048ffc0b6b623acd6
+      size: 1585
+    params:
+      params.yaml:
+        train:
+          normalize: true
+          max_features: 3000
+          n_estimators: 100
+          seed: 42
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 4fb9620b54de5dfa5869980c08ba6783
+      size: 7514606
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+    - path: data/processed/production.csv
+      hash: md5
+      md5: 053fd8b04dd6e2f48298e56f28e880b2
+      size: 33180
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 7f49a0ff265713f31994917b3eb5fe8b
+      size: 26337
+    - path: models/model.joblib
+      hash: md5
+      md5: 4fb9620b54de5dfa5869980c08ba6783
+      size: 7514606
+    - path: src/attacks.py
+      hash: md5
+      md5: 5ac87cb87e92c6fd950ea67e43194dba
+      size: 401
+    - path: src/evaluate.py
+      hash: md5
+      md5: 68148aa3692948f716d19aa890b0fbf1
+      size: 1604
+    - path: src/features.py
+      hash: md5
+      md5: d0da3bc99e9bcbf56ee74d45cec5aebf
+      size: 1871
+    outs:
+    - path: metrics/metrics.json
+      hash: md5
+      md5: fc3fdf3cff7e2fd0c51d67241dca2839
+      size: 317
