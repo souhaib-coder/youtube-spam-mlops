@@ -1,0 +1,59 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python -m src.validate
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: e32b78aa8caa79a353e9bac2b7655bd8.dir
+      size: 341738
+      nfiles: 5
+    - path: src/validate.py
+      hash: md5
+      md5: c703c824f1a00a7d6a55405615c048be
+      size: 2839
+    params:
+      params.yaml:
+        validate:
+          min_rows: 300
+          spam_ratio:
+          - 0.35
+          - 0.65
+          min_label_agreement: 0.85
+    outs:
+    - path: metrics/validation.json
+      hash: md5
+      md5: 9f704f6a270b6c32a4f5c4e7257d0d83
+      size: 400
+  preprocess:
+    cmd: python -m src.preprocess
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: e32b78aa8caa79a353e9bac2b7655bd8.dir
+      size: 341738
+      nfiles: 5
+    - path: metrics/validation.json
+      hash: md5
+      md5: 9f704f6a270b6c32a4f5c4e7257d0d83
+      size: 400
+    - path: src/features.py
+      hash: md5
+      md5: d0da3bc99e9bcbf56ee74d45cec5aebf
+      size: 1871
+    - path: src/preprocess.py
+      hash: md5
+      md5: 51e9fed011c518d68bee1360058694be
+      size: 1440
+    params:
+      params.yaml:
+        data:
+          production_file: Youtube05-Shakira.csv
+          test_size: 0.2
+          seed: 42
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: c909331941a1697bff51f6d3b03f9df2.dir
+      size: 175346
+      nfiles: 3

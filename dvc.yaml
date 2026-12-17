@@ -1,0 +1,15 @@
+stages:
+  validate:
+    cmd: python -m src.validate
+    deps: [src/validate.py, data/raw]
+    params: [validate]
+    metrics:
+      - metrics/validation.json:
+          cache: false
+  preprocess:
+    cmd: python -m src.preprocess
+    # Dépendre du rapport de validation garantit que des données refusées bloquent la suite.
+    deps: [src/preprocess.py, src/features.py, data/raw, metrics/validation.json]
+    params: [data]
+    outs: [data/processed]
+  
