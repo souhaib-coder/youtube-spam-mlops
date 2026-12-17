@@ -8,10 +8,11 @@ Plan complet : [PLAN_PROJET.md](PLAN_PROJET.md) · [Design](docs/design.md) · [
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
+.\env.ps1   # charge les clés de .env (modèle : .env.example)
 dvc pull
 ```
 
-Tant qu'aucun remote DVC n'est configuré, `dvc pull` ne marche pas : copier les 5 CSV de l'[archive UCI](https://archive.ics.uci.edu/dataset/380/youtube+spam+collection) dans `data/raw/`.
+Sans accès au stockage partagé, `dvc pull` ne marche pas : copier les 5 CSV de l'[archive UCI](https://archive.ics.uci.edu/dataset/380/youtube+spam+collection) dans `data/raw/`.
 
 ## Utilisation
 
