@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write # publication sur GHCR
+
+jobs:
+  image:
+    name: Image, scan Trivy, SBOM et publication
+    runs-on: ubuntu-latest
+    env:
+      AWS_DEFAULT_REGION: ${{ vars.S3_REGION }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+      TRIVY: aquasec/trivy:0.67.2
+      TRIVY_DB: ghcr.io/aquasecurity/trivy-db:2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "$(grep '^dvc' requirements-dev.txt)"
+      - name: Récupérer le modèle versionné
+        run: dvc pull models/model.joblib
+      - name: Vérifier que le modèle est celui attendu par Kubernetes
+        run: |
+          sha=$(sha256sum models/model.joblib | cut -c1-64)
+          echo "SHA-256 du modèle : $sha"
+          grep -q "MODEL_SHA256: \"$sha\"" k8s/config.yaml
+          echo "MODEL_SHA=$sha" >> "$GITHUB_ENV"
+      - name: Construire l'image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          docker build --pull -t "$IMAGE:$GITHUB_REF_NAME" \
+            --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            --label org.opencontainers.image.version="$GITHUB_REF_NAME" \
+            --label model.sha256="$MODEL_SHA" .
+      - name: Scanner l'image (échec si faille HIGH ou CRITICAL corrigeable)
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY"
+          image --db-repository "$TRIVY_DB" --scanners vuln --severity HIGH,CRITICAL
+          --ignore-unfixed --exit-code 1 "$IMAGE:$GITHUB_REF_NAME"
+      - name: Générer le SBOM (CycloneDX)
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out" "$TRIVY"
+          image --quiet --db-repository "$TRIVY_DB" --format cyclonedx
+          --output /out/sbom.cdx.json "$IMAGE:$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ github.ref_name }}
+          path: sbom.cdx.json
+      - name: Publier sur GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:$GITHUB_REF_NAME"
