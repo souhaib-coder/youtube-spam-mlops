@@ -155,7 +155,7 @@ youtube-spam-mlops/
 ## 8. Points techniques à régler au début
 
 - **Python 3.12 pour tous.** Le PC de Souhaib utilise 3.14 par défaut ; certaines bibliothèques risquent de ne pas suivre.
-- **Stockage partagé.** Un remote DVC ou un MLflow sur `localhost` n'est accessible ni à l'équipe ni à GitHub Actions. Proposition : DagsHub (remote DVC + MLflow hébergé). À tester dès le lot 1, y compris les alias du registry. MLflow dans Compose sert au développement local.
+- **Stockage partagé.** Un remote DVC ou un MLflow sur `localhost` n'est accessible ni à l'équipe ni à GitHub Actions. Choix : Supabase (stockage S3 pour DVC et les modèles, PostgreSQL pour MLflow), testé le 17/12/2026. La Data API doit rester désactivée : sinon la clé publique peut lire les tables MLflow. MLflow dans Compose sert au développement local.
 - **Déploiement depuis GitHub.** Un runner hébergé n'atteint pas un cluster sur votre PC. Utiliser un runner auto-hébergé, dans un **dépôt privé** (dans un dépôt public, une PR externe pourrait exécuter du code sur le PC). Sur un dépôt privé gratuit, vérifier que la protection des branches et l'approbation manuelle sont disponibles ; sinon, lancer le déploiement à la main.
 - **Cluster.** minikube avec Calico, pour que les NetworkPolicy soient réellement appliquées, et l'addon `metrics-server`, nécessaire au HPA. minikube reste à installer.
 - **Mémoire.** Docker dispose d'environ 8 Go sur ce PC : arrêter Compose avant de lancer le cluster.

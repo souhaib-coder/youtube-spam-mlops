@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: spam-api, namespace: spam-mlops}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: spam-reader, namespace: spam-mlops}
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: spam-reader, namespace: spam-mlops}
+subjects:
+  - {kind: ServiceAccount, name: spam-api, namespace: spam-mlops}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: spam-reader}

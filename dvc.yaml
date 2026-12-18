@@ -1,0 +1,31 @@
+stages:
+  validate:
+    cmd: python -m src.validate
+    deps: [src/validate.py, data/raw]
+    params: [validate]
+    metrics:
+      - metrics/validation.json:
+          cache: false
+  preprocess:
+    cmd: python -m src.preprocess
+    # Dépendre du rapport de validation garantit que des données refusées bloquent la suite.
+    deps: [src/preprocess.py, src/features.py, data/raw, metrics/validation.json]
+    params: [data]
+    outs: [data/processed]
+  train:
+    cmd: python -m src.train
+    deps: [src/train.py, src/features.py, data/processed/train.csv]
+    params: [train]
+    outs: [models/model.joblib]
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+      - src/evaluate.py
+      - src/attacks.py
+      - src/features.py
+      - models/model.joblib
+      - data/processed/test.csv
+      - data/processed/production.csv
+    metrics:
+      - metrics/metrics.json:
+          cache: false
