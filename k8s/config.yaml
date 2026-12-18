@@ -1,0 +1,6 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: spam-config, namespace: spam-mlops}
+data:
+  MODEL_SHA256: "55f0b23171fc81313759253ee6197d6f16722324b0656223a85283a10555d14a"
+  LOG_LEVEL: INFO
