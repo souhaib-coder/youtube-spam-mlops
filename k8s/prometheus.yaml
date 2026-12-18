@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: Service
+metadata: {name: spam-targets, namespace: spam-mlops}
+spec:
+  clusterIP: None
+  selector: {app: spam-api}
+  ports: [{name: http, port: 8000}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: prometheus, namespace: spam-mlops}
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+    scrape_configs:
+      - job_name: spam-api
+        dns_sd_configs:
+          - names: [spam-targets.spam-mlops.svc.cluster.local]
+            type: A
+            port: 8000
+            refresh_interval: 15s
+---
+apiVersion: v1
+kind: Service
+metadata: {name: prometheus, namespace: spam-mlops}
+spec:
+  clusterIP: None
+  selector: {app: prometheus}
+  ports: [{name: http, port: 9090}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: prometheus, namespace: spam-mlops}
+spec:
+  serviceName: prometheus
+  replicas: 1
+  selector:
+    matchLabels: {app: prometheus}
+  template:
+    metadata:
+      labels: {app: prometheus, access: spam-api}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        fsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v3.5.0
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.size=700MB
+          ports: [{name: http, containerPort: 9090}]
+          readinessProbe:
+            httpGet: {path: /-/ready, port: http}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/prometheus, readOnly: true}
+            - {name: metrics, mountPath: /prometheus}
+      volumes:
+        - name: config
+          configMap: {name: prometheus}
+  volumeClaimTemplates:
+    - metadata: {name: metrics}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 1Gi}
