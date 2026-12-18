@@ -1,0 +1,3 @@
+FROM spam-api:1.0.0
+COPY src/drift.py /app/src/drift.py
+CMD ["python", "-m", "src.drift"]
