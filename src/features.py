@@ -12,7 +12,7 @@ from sklearn.base import BaseEstimator, TransformerMixin
 HOMOGLYPHS = str.maketrans("аеорсухіјѕАВЕКМНОРСТХοα", "aeopcyxijsABEKMHOPCTXoa")
 LEET = str.maketrans("013457@$", "oieastas")
 URL = re.compile(
-    r"(https?://|www\.)\S+|\b[\w-]+\s?(\.|\(dot\)|\[dot\])\s?(com|net|org|ly|be|tv|info)\b\S*",
+    r"(https?://|www\.)\S+|\b[\w-]+\s?(\.|\(dot\)|\[dot\])\s?(com|net|org|ly|be|tv|info|ma)\b\S*",
     re.IGNORECASE,
 )
 MIXED = re.compile(r"\S*[^\W\d_]\S*")
