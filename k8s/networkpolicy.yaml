@@ -1,0 +1,12 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: spam-api, namespace: spam-mlops}
+spec:
+  podSelector:
+    matchLabels: {app: spam-api}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {access: spam-api}
+      ports: [{protocol: TCP, port: 8000}]
