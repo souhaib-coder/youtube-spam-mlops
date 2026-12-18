@@ -4,7 +4,7 @@
   "recall": 0.9225,
   "accuracy": 0.96,
   "production_f1": 0.9048,
-  "latency_p95_ms": 30.1049,
+  "latency_p95_ms": 26.3289,
   "robust_recall_min": 0.907,
   "robust_recall_leetspeak": 0.907,
   "robust_recall_homoglyphs": 0.9225,
