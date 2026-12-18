@@ -61,3 +61,7 @@ def test_split_has_no_overlap_and_no_personal_data(raw):
 def test_contradictory_labels_are_removed(raw):
     parts = split({"a.csv": pd.concat([raw, raw.head(1).assign(CLASS=1)])}, "none", 0.2, 42)
     assert raw["CONTENT"][0] not in pd.concat(parts.values())["text"].tolist()
+
+
+def test_moroccan_domain_is_a_url():
+    assert "urltoken" in normalize("visitez monsite.ma")
