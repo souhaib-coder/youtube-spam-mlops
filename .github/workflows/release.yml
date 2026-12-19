@@ -13,6 +13,9 @@ jobs:
     name: Image, scan Trivy, SBOM et publication
     runs-on: ubuntu-latest
     env:
+      # Le modèle livré est le champion du registre MLflow.
+      MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+      MLFLOW_S3_ENDPOINT_URL: ${{ vars.S3_ENDPOINT_URL }}
       AWS_DEFAULT_REGION: ${{ vars.S3_REGION }}
       AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
@@ -20,12 +23,16 @@ jobs:
       TRIVY_DB: ghcr.io/aquasecurity/trivy-db:2
     steps:
       - uses: actions/checkout@v4
+      - name: Exiger le registre partagé
+        run: test -n "$MLFLOW_TRACKING_URI"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install "$(grep '^dvc' requirements-dev.txt)"
-      - name: Récupérer le modèle versionné
-        run: dvc pull models/model.joblib
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Récupérer le modèle champion depuis MLflow
+        run: python -m src.registry download
       - name: Vérifier que le modèle est celui attendu par Kubernetes
         run: |
           sha=$(sha256sum models/model.joblib | cut -c1-64)
