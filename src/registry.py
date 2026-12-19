@@ -2,6 +2,7 @@
 
 python -m src.registry register      enregistre le run et le modèle (alias candidate)
 python -m src.registry champion 3    active la version 3 (promotion ou rollback)
+python -m src.registry download      copie le modèle champion dans models/model.joblib
 
 Le serveur est choisi par MLFLOW_TRACKING_URI, sinon une base SQLite locale.
 """
@@ -9,8 +10,10 @@ Le serveur est choisi par MLFLOW_TRACKING_URI, sinon une base SQLite locale.
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import mlflow
@@ -67,10 +70,27 @@ def register():
     print(f"{NAME} version {version} : candidate")
 
 
+def download_champion(dest=MODEL):
+    """Copie le modèle champion dans dest, après contrôle de son SHA-256."""
+    version = mlflow.MlflowClient().get_model_version_by_alias(NAME, "champion")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(mlflow.artifacts.download_artifacts(version.source, dst_path=tmp))
+        model = path / MODEL.name if path.is_dir() else path
+        # Le hash posé à l'enregistrement : un artefact modifié depuis est refusé.
+        if sha256(model) != version.tags["sha256"]:
+            raise RuntimeError(f"{NAME} version {version.version} : SHA-256 différent du registre")
+        Path(dest).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(model, dest)
+    print(f"{NAME} version {version.version} (champion) -> {dest}")
+    return version.version
+
+
 if __name__ == "__main__":
     match sys.argv[1:]:
         case ["register"]:
             register()
+        case ["download"]:
+            download_champion()
         case ["champion", version]:
             mlflow.MlflowClient().set_registered_model_alias(NAME, "champion", version)
             print(f"{NAME} version {version} : champion")
